@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Auto-populated by `npm run postinstall` from @ffmpeg/core & @ffmpeg/core-mt
+public/ffmpeg/
+public/ffmpeg-mt/
+
+# Environment & local files
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
