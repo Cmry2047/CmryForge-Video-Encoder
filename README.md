@@ -1,5 +1,7 @@
 # CmryForge
 
+**Live Web App:** https://cmryforge.vercel.app
+
 **CmryForge** adalah aplikasi web *client-side* untuk menempa dan membungkus video **1080p (30fps & 60fps)** sebelum di-upload ke **TikTok Web**, agar ketajaman, detail mikro, warna, dan audio hasil edit tetap terjaga tanpa terkompres secara agresif oleh server TikTok dan tanpa memicu *auto-private*.
 
 Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan **WebCodecs GPU**, **WebGL2**, **Mediabunny**, dan **FFmpeg WebAssembly** — video Anda tidak pernah di-upload ke server pihak ketiga.

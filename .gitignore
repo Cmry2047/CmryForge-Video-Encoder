@@ -11,5 +11,8 @@ public/ffmpeg-mt/
 .env
 .env.*
 *.local
+.vercel/
 .DS_Store
 Thumbs.db
+.vercel
+.env*
