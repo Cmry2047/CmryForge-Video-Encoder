@@ -28,7 +28,7 @@ Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan
 - **2 Engine Mastering untuk Video HEVC / 4K / Re-Encode:**
   1. **Turbo GPU (WebCodecs + WebGL2):** Memanfaatkan *hardware encoder* GPU browser (`avc1` High Profile) dengan shader **WebGL2 3×3 Contrast-Adaptive Sharpening (CAS)** *pixel-exact* (`1:1`) yang menghindari blur macroblock `codedWidth`.
   2. **FFmpeg x264 Master (Multi-Thread WASM):** Menggunakan `@ffmpeg/core-mt` lokal (`SharedArrayBuffer` COOP/COEP) dengan tuning **`Forge HQ Lokal`** (`12–20 Mbps`, `maxrate 2×`, `CRF 16`, `Level 5.0`, `0 B-frames`, GOP tepat 2 detik, `timescale 15360`, dan `BT.709 TV-Range`).
-- **Proteksi Otomatis Video 30fps → `60fps` HD Tier:** TikTok mengompres video `30fps` lebih agresif dibanding `60fps`. Secara *default*, CmryForge otomatis menargetkan **`60 fps (Anti-Kompresi HD)`** (dengan *frame-doubling* tanpa distorsi gerakan untuk sumber `30fps`, atau *Direct Copy* instan untuk sumber `60fps`) sebelum dibungkus ke `MPEG-TS (.mp4)`.
+- **Auto-Detect & Lock Frame Rate (30fps / 60fps CFR):** Membaca FPS asli secara instan lalu mengunci *Constant Frame Rate* agar gerakan tetap halus.
 - **Audio Preservation:** Menyalin langsung audio `AAC` (*direct copy*) atau mengonversi otomatis audio non-AAC tanpa kehilangan suara pada `H.265/HEVC` maupun browser tanpa *AudioEncoder AAC*.
 - **Inspeksi Metadata Real-Time & Pratinjau:** Membandingkan kontainer, resolusi, FPS, bitrate, codec, color space, audio stream, ukuran file, serta memutar pratinjau MP4 sebelum diunduh.
 - **Dukungan Akses LAN HP & Laptop:** Sudah dikonfigurasi dengan `--host` dan opsional mode HTTPS (`dev:https`) untuk pengujian langsung di HP dalam satu jaringan Wi-Fi.

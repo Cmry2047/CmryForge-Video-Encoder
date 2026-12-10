@@ -38,7 +38,7 @@ import { formatBytes, MetadataInspector } from './components/MetadataInspector';
 const DEFAULT_OPTIONS: EncodeOptions = {
   engine: isWebCodecsAvailable() ? 'webcodecs' : 'ffmpeg',
   ffmpegPreset: 'veryfast',
-  fpsTarget: '60',
+  fpsTarget: 'auto',
   sharpen: 'subtle',
   colorGuard: true,
   bitratePreset: 'high',
@@ -178,7 +178,7 @@ export default function App() {
     }
   };
 
-  const resolvedFps: 30 | 60 = sourceMeta ? resolveTargetFps(sourceMeta.fps, options.fpsTarget) : 60;
+  const resolvedFps: 30 | 60 = sourceMeta ? resolveTargetFps(sourceMeta.fps, options.fpsTarget) : 30;
   const previewBuild = sourceMeta
     ? buildFFmpegArgs('input.mp4', 'output_1080p.mp4', sourceMeta, options)
     : null;
@@ -446,31 +446,17 @@ export default function App() {
                     </div>
                   </div>
 
-                  {willDirectCopy ? (
+                  {willDirectCopy && (
                     <div className="p-3.5 rounded-xl bg-[#10b981]/10 border border-[#10b981]/25 text-[12.5px] text-[#f1f3f7] leading-relaxed animate-panel">
                       <strong className="text-[#10b981]">Mode Direct Copy Aktif:</strong> Video ini
                       terdeteksi sudah <strong>H.264 {sourceMeta?.width}×{sourceMeta?.height}</strong>{' '}
-                      ({sourceMeta?.fps ?? 60} fps). Piksel video &amp; bitrate asli Anda akan{' '}
+                      ({sourceMeta?.fps ?? 30} fps). Piksel video &amp; bitrate asli Anda akan{' '}
                       <strong>disalin 100% utuh tanpa re-encode (&lt;1 detik)</strong> langsung ke
                       kontainer Anti-Kompresi <span className="font-mono-num">MPEG-TS (.mp4)</span>.
+                      Matikan <em>Smart Direct Copy</em> di atas hanya jika Anda ingin memaksa filter
+                      penajaman tambahan.
                     </div>
-                  ) : sourceMeta && (sourceMeta.fps ?? 30) < 45 && resolvedFps === 60 ? (
-                    <div className="p-3.5 rounded-xl bg-[#22d3ee]/10 border border-[#22d3ee]/25 text-[12.5px] text-[#f1f3f7] leading-relaxed animate-panel">
-                      <strong className="text-[#22d3ee]">Proteksi 30fps → 60fps HD Aktif:</strong>{' '}
-                      Video asli Anda ber-frame rate <strong>{sourceMeta.fps ?? 30} fps</strong>{' '}
-                      (rawan masuk ke tier kompresi agresif TikTok). CmryForge otomatis membungkusnya
-                      sebagai stream <strong>60 fps CFR</strong> (<em>frame-doubling</em> tanpa
-                      distorsi) ke kontainer <span className="font-mono-num">MPEG-TS (.mp4)</span>{' '}
-                      agar masuk ke <strong>tier 60fps HD TikTok</strong>.
-                    </div>
-                  ) : sourceMeta && resolvedFps === 30 ? (
-                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[12.5px] text-[#f1f3f7] leading-relaxed animate-panel">
-                      <strong className="text-amber-400">Peringatan Tier 30fps:</strong> TikTok
-                      sering mengompres video 30fps lebih keras dibanding 60fps. Disarankan pilih{' '}
-                      <strong>60 fps (Anti-Kompresi HD)</strong> di bawah agar kualitas kamera/editan
-                      tetap tajam.
-                    </div>
-                  ) : null}
+                  )}
 
                   {/* Engine Selector (active when re-encode is needed) */}
                   <div className={willDirectCopy ? 'opacity-55' : ''}>
@@ -563,9 +549,9 @@ export default function App() {
                     <div className="segment-group grid-cols-3">
                       {(
                         [
-                          { id: '60', label: '60 fps (Anti-Kompresi HD)' },
-                          { id: 'auto', label: `Ikuti Asli (${sourceMeta?.fps ? Math.round(sourceMeta.fps) : 30} fps)` },
+                          { id: 'auto', label: `Auto (${resolvedFps} fps)` },
                           { id: '30', label: 'Kunci 30 fps' },
+                          { id: '60', label: 'Kunci 60 fps' },
                         ] as { id: FpsTarget; label: string }[]
                       ).map((item) => (
                         <button
