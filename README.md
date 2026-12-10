@@ -6,6 +6,19 @@ Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan
 
 ---
 
+## Preview Aplikasi
+
+### 1. Halaman Utama & Upload Dropzone
+![CmryForge Landing & Dropzone](docs/screenshots/preview-landing.jpg)
+
+### 2. Workspace Mastering — Turbo GPU (WebCodecs + WebGL2)
+![CmryForge Turbo GPU Workspace](docs/screenshots/preview-gpu.jpg)
+
+### 3. Workspace Mastering — FFmpeg x264 Master (Forge HQ Lokal)
+![CmryForge FFmpeg x264 Master Workspace](docs/screenshots/preview-ffmpeg.jpg)
+
+---
+
 ## Fitur Utama
 
 - **Smart Direct Copy (`H.264 ≤ 1080p`) → `MPEG-TS (.mp4)`**
