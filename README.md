@@ -9,7 +9,7 @@ Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan
 ## Preview Aplikasi
 
 ### 1. Halaman Utama & Upload Dropzone
-![CmryForge Landing & Dropzone](docs/screenshots/preview-landing.jpg)
+![CmryForge Landing & Dropzone](docs/screenshots/preview-landing.png)
 
 ### 2. Workspace Mastering — Turbo GPU (WebCodecs + WebGL2)
 ![CmryForge Turbo GPU Workspace](docs/screenshots/preview-gpu.jpg)
