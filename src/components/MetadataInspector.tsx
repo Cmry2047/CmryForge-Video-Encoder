@@ -21,7 +21,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatDuration(sec: number): string {
-  if (!sec || !Number.isFinite(sec)) return '00:00';
+  if (!sec || !Number.isFinite(sec)) return '00:00.0';
   const mins = Math.floor(sec / 60);
   const rem = Math.floor(sec % 60);
   const ms = Math.round((sec % 1) * 10);
@@ -47,20 +47,20 @@ export function MetadataInspector({
 }: MetadataTableProps) {
   const isLandscape = sourceMeta.width > sourceMeta.height;
   const expectedRes = willDirectCopy
-    ? `${sourceMeta.width} × ${sourceMeta.height} (100% Asli)`
+    ? `${sourceMeta.width} × ${sourceMeta.height} (Asli)`
     : isLandscape
       ? '1920 × 1080'
       : '1080 × 1920';
 
   const rows = [
     {
-      label: 'Kontainer output',
-      before: 'MP4 / MOV Standar (moov)',
+      label: 'Kontainer',
+      before: 'MP4 / MOV (moov)',
       after: outputMeta?.containerFormat
         ? outputMeta.containerFormat
         : mpegTsContainer
-          ? 'MPEG-TS (.mp4 Anti-Kompresi)'
-          : 'MP4 (ISO-BMFF Faststart)',
+          ? 'MPEG-TS (.mp4)'
+          : 'MP4 Faststart',
       highlight: mpegTsContainer,
     },
     {
@@ -71,7 +71,7 @@ export function MetadataInspector({
     },
     {
       label: 'Frame rate',
-      before: sourceMeta.fps ? `${sourceMeta.fps} fps` : 'VFR / Auto',
+      before: sourceMeta.fps ? `${sourceMeta.fps} fps` : 'Auto',
       after: outputMeta
         ? `${outputMeta.fps ?? targetPreviewFps} fps`
         : willDirectCopy
@@ -85,7 +85,7 @@ export function MetadataInspector({
       after: outputMeta
         ? formatBitrate(outputMeta.bitrateKbps)
         : willDirectCopy
-          ? `${formatBitrate(sourceMeta.bitrateKbps)} (100% Verbatim)`
+          ? `${formatBitrate(sourceMeta.bitrateKbps)} (Verbatim)`
           : `~${targetPreviewMbps.toFixed(1)} Mbps`,
       highlight: true,
     },
@@ -96,7 +96,7 @@ export function MetadataInspector({
         ? outputMeta.videoCodec
         : willDirectCopy
           ? `${sourceMeta.videoCodec} (Direct Copy)`
-          : 'H.264 (High@L5.0 • 0 B-Frames)',
+          : 'H.264 High@L5.0',
       highlight: true,
     },
     {
@@ -126,63 +126,66 @@ export function MetadataInspector({
       highlight: outputMeta ? outputMeta.audioCodec !== 'Tidak ada audio' : false,
     },
     {
-      label: 'Ukuran file & durasi',
-      before: `${formatBytes(sourceMeta.fileSizeBytes)} • ${formatDuration(sourceMeta.durationSec)}`,
+      label: 'Ukuran & durasi',
+      before: `${formatBytes(sourceMeta.fileSizeBytes)} · ${formatDuration(sourceMeta.durationSec)}`,
       after: outputMeta
-        ? `${formatBytes(outputMeta.fileSizeBytes)} • ${formatDuration(outputMeta.durationSec)}`
+        ? `${formatBytes(outputMeta.fileSizeBytes)} · ${formatDuration(outputMeta.durationSec)}`
         : willDirectCopy
-          ? `~${formatBytes(sourceMeta.fileSizeBytes)} • ${formatDuration(sourceMeta.durationSec)}`
-          : `Dihitung setelah encode • ${formatDuration(sourceMeta.durationSec)}`,
+          ? `~${formatBytes(sourceMeta.fileSizeBytes)} · ${formatDuration(sourceMeta.durationSec)}`
+          : `Sesuai encode · ${formatDuration(sourceMeta.durationSec)}`,
       highlight: false,
     },
   ];
 
   return (
-    <div className="studio-card p-5 animate-panel">
+    <div className="ink-card p-6 panel-reveal">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
-          <FileVideo className="w-4 h-4 text-[#9ba1b0]" strokeWidth={1.6} />
-          <h3 className="text-[14px] font-medium text-[#f1f3f7] m-0">
-            Inspeksi Metadata & Kontainer
+          <FileVideo className="w-4 h-4 text-[#a3a9b8]" strokeWidth={1.5} />
+          <h3 className="text-[14px] font-medium text-[#eef0f5] m-0">
+            Inspeksi metadata dan kontainer
           </h3>
         </div>
-        <span className="text-[12px] font-mono-num text-[#9ba1b0]">
-          {outputMeta ? 'Terverifikasi (Siap Upload TikTok Web)' : 'Estimasi Output'}
+        <span className="text-[12px] font-mono-num text-[#7a8296]">
+          {outputMeta ? 'Terverifikasi' : 'Estimasi output'}
         </span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-white/[0.07] text-[12px] text-[#646a7a]">
-              <th className="py-2.5 pr-3 font-normal">Parameter</th>
-              <th className="py-2.5 px-3 font-normal">File Asli</th>
-              <th className="py-2.5 px-2 font-normal w-6"></th>
-              <th className="py-2.5 pl-3 font-normal text-right">
-                {outputMeta ? 'Hasil Output HD' : 'Target Output HD'}
+            <tr className="border-b border-[rgba(238,240,245,0.08)] text-[12px] text-[#7a8296]">
+              <th className="py-2 pr-3 font-normal">Parameter</th>
+              <th className="py-2 px-3 font-normal">File asli</th>
+              <th className="py-2 px-2 font-normal w-6"></th>
+              <th className="py-2 pl-3 font-normal text-right">
+                {outputMeta ? 'Hasil output' : 'Target output'}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.05] text-[13px]">
+          <tbody className="divide-y divide-[rgba(238,240,245,0.06)] text-[13px]">
             {rows.map((row) => (
-              <tr key={row.label} className="transition-colors hover:bg-white/[0.015]">
-                <td className="py-2.5 pr-3 text-[#9ba1b0]">{row.label}</td>
-                <td className="py-2.5 px-3 font-mono-num text-[#9ba1b0]">{row.before}</td>
-                <td className="py-2.5 px-2 text-[#646a7a]">
+              <tr
+                key={row.label}
+                className="transition-colors duration-150 hover:bg-[#1a1e28]/60"
+              >
+                <td className="py-2.5 pr-3 text-[#a3a9b8]">{row.label}</td>
+                <td className="py-2.5 px-3 font-mono-num text-[#a3a9b8]">{row.before}</td>
+                <td className="py-2.5 px-2 text-[#7a8296]">
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </td>
                 <td
                   className={`py-2.5 pl-3 font-mono-num text-right ${
                     outputMeta && row.highlight
-                      ? 'text-[#10b981] font-medium'
+                      ? 'text-[#4cc38a] font-medium'
                       : row.highlight
-                        ? 'text-[#f1f3f7] font-medium'
-                        : 'text-[#9ba1b0]'
+                        ? 'text-[#eef0f5] font-medium'
+                        : 'text-[#a3a9b8]'
                   }`}
                 >
                   <span className="inline-flex items-center justify-end gap-1.5">
                     {outputMeta && row.highlight && (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981]" strokeWidth={1.75} />
+                      <CheckCircle2 className="w-4 h-4 text-[#4cc38a]" strokeWidth={1.5} />
                     )}
                     {row.after}
                   </span>
