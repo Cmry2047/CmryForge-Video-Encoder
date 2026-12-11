@@ -11,7 +11,7 @@ Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan
 ## Preview Aplikasi
 
 ### 1. Halaman Utama & Upload Dropzone
-![CmryForge Landing & Dropzone](docs/screenshots/preview-landing.png)
+![CmryForge Landing & Dropzone](docs/screenshots/preview-landing.jpg)
 
 ### 2. Workspace Mastering — Turbo GPU (WebCodecs + WebGL2)
 ![CmryForge Turbo GPU Workspace](docs/screenshots/preview-gpu.jpg)
@@ -54,13 +54,15 @@ CmryForge/
 │   └── copy-ffmpeg-cores.mjs   # Menyalin core FFmpeg WASM dari node_modules
 ├── src/
 │   ├── components/
-│   │   └── MetadataInspector.tsx   # Tabel perbandingan metadata asli vs hasil
+│   │   ├── MetadataInspector.tsx   # Tabel perbandingan metadata asli vs hasil
+│   │   ├── PipelinePreviewCard.tsx # Kartu alur pembungkusan interaktif 3 tahap
+│   │   └── SegmentedControl.tsx    # Kontrol segmen ber-indikator geser Cobalt Blue
 │   ├── lib/
 │   │   ├── ffmpegEncoder.ts        # Smart Direct Copy, MPEG-TS remux, & FFmpeg x264 Forge HQ
 │   │   └── webcodecsEncoder.ts     # WebCodecs GPU encoder, WebGL2 CAS shader, & fast probe
 │   ├── App.tsx                     # Antarmuka workspace, kontrol preset, & monitor pratinjau
 │   ├── main.tsx
-│   ├── style.css                   # Tema dark mastering studio & animasi transisi
+│   ├── style.css                   # Tema Deep Ink & Midnight Cobalt, spotlight, & animasi
 │   └── types.ts
 ├── index.html
 ├── package.json
