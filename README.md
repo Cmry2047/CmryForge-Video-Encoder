@@ -19,6 +19,9 @@ Seluruh proses berjalan **100% lokal di browser** (HP maupun Laptop) menggunakan
 ### 3. Workspace Mastering — FFmpeg x264 Master (Forge HQ Lokal)
 ![CmryForge FFmpeg x264 Master Workspace](docs/screenshots/preview-ffmpeg.jpg)
 
+### 4. Inspeksi Metadata & Kontainer Real-Time
+![CmryForge Metadata & Container Inspector](docs/screenshots/preview-metadata.png)
+
 ---
 
 ## Fitur Utama
