@@ -10,6 +10,7 @@ import {
   Eye,
   Trash2,
   ExternalLink,
+  Copy,
 } from 'lucide-react';
 import type {
   AspectMode,
@@ -90,6 +91,7 @@ export default function App() {
   const [result, setResult] = useState<EncodeResult | null>(null);
   const [previewTab, setPreviewTab] = useState<'source' | 'encoded'>('source');
   const [showCommand, setShowCommand] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
   const [lastLogLine, setLastLogLine] = useState<string>('');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -210,6 +212,24 @@ export default function App() {
   const webcodecsReady = isWebCodecsAvailable();
   const willDirectCopy = sourceMeta ? isEligibleForSmartDirectCopy(sourceMeta, options) : false;
 
+  const currentStage = !sourceFile ? 1 : !result ? 2 : 3;
+
+  const handleCardSpotlight = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
+  const handleCopyCommand = async (cmd: string) => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCmd(true);
+      window.setTimeout(() => setCopiedCmd(false), 1800);
+    } catch {
+      // Clipboard fallback ignored if blocked
+    }
+  };
+
   return (
     <div className="ink-shell">
       {/* Quiet Top Bar (64px) */}
@@ -226,10 +246,35 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4 text-[13px] shrink-0">
-            <span className="hidden md:inline-flex items-center gap-2 text-[#7a8296]">
-              <span className="w-2 h-2 rounded-full bg-[#3b82f6]" />
-              100% proses lokal di browser
-            </span>
+            <div className="hidden md:flex items-center gap-2 text-[12px] font-mono-num text-[#7a8296]">
+              {[
+                { n: 1, label: 'Pilih video' },
+                { n: 2, label: 'Atur tempa' },
+                { n: 3, label: 'Unggah' },
+              ].map((s, idx) => (
+                <React.Fragment key={s.n}>
+                  <span
+                    className={`inline-flex items-center gap-1.5 transition-colors duration-200 ${
+                      currentStage >= s.n ? 'text-[#eef0f5]' : 'text-[#7a8296]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-[5px] flex items-center justify-center text-[11px] transition-colors duration-200 ${
+                        currentStage > s.n
+                          ? 'bg-[#4cc38a]/20 text-[#4cc38a]'
+                          : currentStage === s.n
+                            ? 'bg-[#2563eb] text-white'
+                            : 'bg-[#1a1e28] text-[#7a8296]'
+                      }`}
+                    >
+                      {currentStage > s.n ? '✓' : s.n}
+                    </span>
+                    {s.label}
+                  </span>
+                  {idx < 2 && <span className="text-[#363e52]">/</span>}
+                </React.Fragment>
+              ))}
+            </div>
             <a
               href={TIKTOK_WEB_UPLOAD_URL}
               target="_blank"
@@ -285,6 +330,9 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-7 enter-stagger-1 flex">
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Pilih atau tarik file video ke sini"
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragging(true);
@@ -292,7 +340,14 @@ export default function App() {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`dropzone-surface w-full min-h-[360px] p-8 flex flex-col items-center justify-center text-center cursor-pointer ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onPointerMove={handleCardSpotlight}
+                className={`dropzone-surface spotlight-card w-full min-h-[360px] p-8 flex flex-col items-center justify-center text-center cursor-pointer ${
                   isDragging ? 'is-dragging' : ''
                 }`}
               >
@@ -307,7 +362,7 @@ export default function App() {
                   }}
                 />
 
-                <div className="w-12 h-12 rounded-[12px] bg-[#1a1e28] border border-[rgba(238,240,245,0.12)] flex items-center justify-center mb-4">
+                <div className="dropzone-icon-box w-12 h-12 rounded-[12px] bg-[#1a1e28] border border-[rgba(238,240,245,0.12)] flex items-center justify-center mb-4">
                   <Upload className="w-4 h-4 text-[#60a5fa]" strokeWidth={1.5} />
                 </div>
 
@@ -341,7 +396,7 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 enter-primary">
             {/* Left Column: Controls & Metadata */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="ink-card p-6">
+              <div onPointerMove={handleCardSpotlight} className="ink-card spotlight-card p-6">
                 <div className="flex items-center justify-between gap-3 mb-6">
                   <div className="flex items-center gap-2.5">
                     <Sliders className="w-4 h-4 text-[#a3a9b8]" strokeWidth={1.5} />
@@ -357,18 +412,20 @@ export default function App() {
                 </div>
 
                 <div className="space-y-5">
-                  {/* Top Toggles */}
+                  {/* Top Toggles (accessible native switch buttons) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div
-                      onClick={() => {
-                        if (!isEncoding) {
-                          setOptions((prev) => ({
-                            ...prev,
-                            mpegTsContainer: !prev.mpegTsContainer,
-                          }));
-                        }
-                      }}
-                      className="ink-card-raised p-4 flex items-center justify-between gap-3 cursor-pointer select-none"
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={options.mpegTsContainer}
+                      disabled={isEncoding}
+                      onClick={() =>
+                        setOptions((prev) => ({
+                          ...prev,
+                          mpegTsContainer: !prev.mpegTsContainer,
+                        }))
+                      }
+                      className="ink-card-raised w-full text-left p-4 flex items-center justify-between gap-3 cursor-pointer select-none disabled:opacity-50"
                     >
                       <div>
                         <div className="text-[13px] font-medium text-[#eef0f5]">
@@ -378,27 +435,26 @@ export default function App() {
                           Bypass pemangkasan bitrate moov
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={options.mpegTsContainer}
-                        disabled={isEncoding}
+                      <span
+                        aria-hidden="true"
                         className={`toggle-switch ${options.mpegTsContainer ? 'is-on' : ''}`}
                       >
                         <span className="toggle-knob" />
-                      </button>
-                    </div>
+                      </span>
+                    </button>
 
-                    <div
-                      onClick={() => {
-                        if (!isEncoding) {
-                          setOptions((prev) => ({
-                            ...prev,
-                            smartDirectCopy: !prev.smartDirectCopy,
-                          }));
-                        }
-                      }}
-                      className="ink-card-raised p-4 flex items-center justify-between gap-3 cursor-pointer select-none"
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={options.smartDirectCopy}
+                      disabled={isEncoding}
+                      onClick={() =>
+                        setOptions((prev) => ({
+                          ...prev,
+                          smartDirectCopy: !prev.smartDirectCopy,
+                        }))
+                      }
+                      className="ink-card-raised w-full text-left p-4 flex items-center justify-between gap-3 cursor-pointer select-none disabled:opacity-50"
                     >
                       <div>
                         <div className="text-[13px] font-medium text-[#eef0f5]">
@@ -408,16 +464,13 @@ export default function App() {
                           Salin utuh jika sudah H.264 1080p
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={options.smartDirectCopy}
-                        disabled={isEncoding}
+                      <span
+                        aria-hidden="true"
                         className={`toggle-switch ${options.smartDirectCopy ? 'is-on' : ''}`}
                       >
                         <span className="toggle-knob" />
-                      </button>
-                    </div>
+                      </span>
+                    </button>
                   </div>
 
                   {willDirectCopy && (
@@ -646,27 +699,55 @@ export default function App() {
                     </button>
                   </div>
 
-                  {showCommand && previewBuild && (
-                    <div className="mt-4 p-4 rounded-[10px] bg-[#07080d] border border-[rgba(238,240,245,0.08)] font-mono-num text-[12px] text-[#a3a9b8] overflow-x-auto panel-reveal">
-                      {result
-                        ? result.commandUsed
-                        : willDirectCopy
-                          ? 'ffmpeg -y -i input.mp4 -map 0:v:0 -map 0:a:0? -map_metadata -1 -c:v copy -bsf:v h264_mp4toannexb -c:a copy -f mpegts output.mp4'
-                          : options.engine === 'webcodecs'
-                            ? `WebCodecs GPU H.264 1080p ${resolvedFps}fps (~${previewBuild.targetBitrateMbps} Mbps)${
-                                options.mpegTsContainer
-                                  ? ' -> FFmpeg -bsf:v h264_mp4toannexb -f mpegts (.mp4)'
-                                  : ''
-                              }`
-                            : `ffmpeg ${previewBuild.args
-                                .map((a) => (a.includes(',') || a.includes(' ') ? `"${a}"` : a))
-                                .join(' ')}${
-                                options.mpegTsContainer
-                                  ? ' -> remuxed -bsf:v h264_mp4toannexb -f mpegts (.mp4)'
-                                  : ''
-                              }`}
-                    </div>
-                  )}
+                  {previewBuild && (() => {
+                    const activeCmd = result
+                      ? result.commandUsed
+                      : willDirectCopy
+                        ? 'ffmpeg -y -i input.mp4 -map 0:v:0 -map 0:a:0? -map_metadata -1 -c:v copy -bsf:v h264_mp4toannexb -c:a copy -f mpegts output.mp4'
+                        : options.engine === 'webcodecs'
+                          ? `WebCodecs GPU H.264 1080p ${resolvedFps}fps (~${previewBuild.targetBitrateMbps} Mbps)${
+                              options.mpegTsContainer
+                                ? ' -> FFmpeg -bsf:v h264_mp4toannexb -f mpegts (.mp4)'
+                                : ''
+                            }`
+                          : `ffmpeg ${previewBuild.args
+                              .map((a) => (a.includes(',') || a.includes(' ') ? `"${a}"` : a))
+                              .join(' ')}${
+                              options.mpegTsContainer
+                                ? ' -> remuxed -bsf:v h264_mp4toannexb -f mpegts (.mp4)'
+                                : ''
+                            }`;
+
+                    return (
+                      <div className={`accordion-grid ${showCommand ? 'is-open' : ''}`}>
+                        <div className="accordion-inner">
+                          <div className="p-4 rounded-[10px] bg-[#07080d] border border-[rgba(238,240,245,0.08)] flex items-start justify-between gap-3">
+                            <code className="font-mono-num text-[12px] text-[#a3a9b8] overflow-x-auto break-all">
+                              {activeCmd}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyCommand(activeCmd)}
+                              aria-label="Salin parameter teknis"
+                              className="btn-ink-secondary !min-h-[32px] !px-2.5 !py-1 !text-[12px] shrink-0"
+                            >
+                              {copiedCmd ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-[#4cc38a]" strokeWidth={1.75} />
+                                  <span>Tersalin</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5 text-[#a3a9b8]" strokeWidth={1.5} />
+                                  <span>Salin</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -685,7 +766,7 @@ export default function App() {
 
             {/* Right Column: Video Monitor & Download */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="ink-card p-6 lg:sticky lg:top-24">
+              <div onPointerMove={handleCardSpotlight} className="ink-card spotlight-card p-6 lg:sticky lg:top-24">
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2">
                     <Eye className="w-4 h-4 text-[#a3a9b8]" strokeWidth={1.5} />

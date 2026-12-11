@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Deep Ink neutral ramp + Cobalt Blue accent (unslop Ink tokens) */
+  /* Deep Ink + Midnight Cobalt Design Tokens */
   --bg-deep: #07080d;
   --bg-base: #0b0d14;
   --bg-surface: #11141c;
@@ -9,7 +9,7 @@
   --bg-hover: #212633;
 
   --hairline: rgba(238, 240, 245, 0.08);
-  --hairline-strong: rgba(238, 240, 245, 0.14);
+  --hairline-strong: rgba(238, 240, 245, 0.15);
 
   --text-primary: #eef0f5;
   --text-secondary: #a3a9b8;
@@ -19,17 +19,14 @@
   --accent-hover: #1d4ed8;
   --accent-ink: #60a5fa;
   --accent-tint: rgba(37, 99, 235, 0.14);
-  --accent-border: rgba(59, 130, 246, 0.36);
+  --accent-border: rgba(59, 130, 246, 0.42);
 
   --semantic-ok: #4cc38a;
-  --semantic-ok-tint: rgba(76, 195, 138, 0.12);
-  --semantic-ok-border: rgba(76, 195, 138, 0.28);
-  --semantic-warn: #e5a93b;
   --semantic-err: #e5484d;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
-  --t-mid: 220ms;
+  --t-fast: 150ms;
+  --t-mid: 240ms;
   --t-enter: 380ms;
 }
 
@@ -63,11 +60,11 @@ body {
   background-attachment: fixed;
 }
 
-/* Single purposeful entrance & reveal animations */
+/* Entrances & Smooth Panel Reveals */
 @keyframes inkFadeRise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -78,7 +75,7 @@ body {
 @keyframes panelReveal {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.992);
+    transform: translateY(6px) scale(0.992);
   }
   to {
     opacity: 1;
@@ -91,25 +88,69 @@ body {
 }
 
 .enter-stagger-1 {
-  animation: inkFadeRise var(--t-enter) var(--ease-out) 48ms both;
+  animation: inkFadeRise var(--t-enter) var(--ease-out) 50ms both;
 }
 
 .enter-stagger-2 {
-  animation: inkFadeRise var(--t-enter) var(--ease-out) 96ms both;
+  animation: inkFadeRise var(--t-enter) var(--ease-out) 100ms both;
 }
 
 .panel-reveal {
   animation: panelReveal var(--t-mid) var(--ease-out) both;
 }
 
-/* Surface cards on 4px grid with subtle hairline + top highlight */
+/* Smooth Grid-Template-Rows Accordion */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    margin-top 260ms var(--ease-out);
+}
+
+.accordion-grid.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 16px;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Surface Cards with Interactive Cursor Spotlight */
 .ink-card {
-  background-color: var(--bg-surface);
+  position: relative;
+  background-color: rgba(17, 20, 28, 0.88);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--hairline);
   border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(238, 240, 245, 0.05);
   transition:
     border-color var(--t-mid) var(--ease-out),
     background-color var(--t-mid) var(--ease-out);
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(59, 130, 246, 0.09),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
 }
 
 .ink-card-raised {
@@ -119,17 +160,24 @@ body {
   box-shadow: inset 0 1px 0 rgba(238, 240, 245, 0.06);
   transition:
     border-color var(--t-fast) var(--ease-out),
-    background-color var(--t-fast) var(--ease-out);
+    background-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
 
 .ink-card-raised:hover {
   border-color: var(--hairline-strong);
+  background-color: var(--bg-hover);
 }
 
-/* Dropzone */
+.ink-card-raised:active {
+  transform: scale(0.99);
+}
+
+/* Interactive Dropzone with Reticle Corner Brackets */
 .dropzone-surface {
   position: relative;
-  background-color: var(--bg-surface);
+  background-color: rgba(17, 20, 28, 0.84);
+  backdrop-filter: blur(12px);
   border: 1px dashed var(--hairline-strong);
   border-radius: 16px;
   transition:
@@ -140,7 +188,13 @@ body {
 
 .dropzone-surface:hover {
   border-color: var(--accent-border);
-  background-color: #141824;
+  background-color: rgba(20, 26, 40, 0.92);
+}
+
+.dropzone-surface:hover .dropzone-icon-box {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  background-color: rgba(37, 99, 235, 0.16);
 }
 
 .dropzone-surface:active {
@@ -149,11 +203,19 @@ body {
 
 .dropzone-surface.is-dragging {
   border-color: var(--accent-ink);
-  background-color: rgba(37, 99, 235, 0.08);
+  border-style: solid;
+  background-color: rgba(37, 99, 235, 0.1);
   transform: scale(0.992);
 }
 
-/* Sliding Segmented Control */
+.dropzone-icon-box {
+  transition:
+    transform var(--t-mid) var(--ease-out),
+    border-color var(--t-mid) var(--ease-out),
+    background-color var(--t-mid) var(--ease-out);
+}
+
+/* Sliding Segmented Control with Cobalt Blue Active Pill */
 .seg-track {
   position: relative;
   display: grid;
@@ -170,9 +232,9 @@ body {
   bottom: 4px;
   left: 4px;
   border-radius: 6px;
-  background-color: var(--bg-raised);
-  border: 1px solid var(--hairline-strong);
-  box-shadow: inset 0 1px 0 rgba(238, 240, 245, 0.12);
+  background-color: #19243d;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.16);
   pointer-events: none;
   transition:
     transform var(--t-mid) var(--ease-out),
@@ -223,8 +285,10 @@ body {
   cursor: not-allowed;
 }
 
-/* Buttons */
+/* Primary Cobalt Button with Sheen Micro-Interaction */
 .btn-cobalt {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -236,13 +300,32 @@ body {
   font-size: 14px;
   padding: 10px 20px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   cursor: pointer;
   transition:
     background-color var(--t-fast) var(--ease-out),
     transform var(--t-fast) var(--ease-out),
     opacity var(--t-fast) var(--ease-out);
+}
+
+.btn-cobalt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms var(--ease-out);
+  pointer-events: none;
+}
+
+.btn-cobalt:hover:not(:disabled)::after {
+  transform: translateX(120%);
 }
 
 .btn-cobalt:hover:not(:disabled) {
@@ -293,16 +376,17 @@ body {
   cursor: not-allowed;
 }
 
-/* Focus rings for keyboard navigation */
+/* Visible Keyboard Focus Rings */
 .btn-cobalt:focus-visible,
 .btn-ink-secondary:focus-visible,
 .seg-btn:focus-visible,
-.toggle-switch:focus-visible {
+.dropzone-surface:focus-visible,
+.ink-card-raised:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
-/* Toggle Switch (44x24px on 4px grid) */
+/* Toggle Switch (44x24px) */
 .toggle-switch {
   width: 44px;
   height: 24px;
@@ -310,7 +394,6 @@ body {
   background-color: #252b3b;
   border: 1px solid var(--hairline);
   padding: 2px;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -321,7 +404,7 @@ body {
 
 .toggle-switch.is-on {
   background-color: var(--accent);
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .toggle-knob {
@@ -337,7 +420,7 @@ body {
   transform: translateX(20px);
 }
 
-/* Calm Smooth Progress Bar (transform-based scaleX for 60fps smoothness) */
+/* Calm Transform Progress Rail */
 .progress-rail {
   width: 100%;
   height: 8px;
@@ -350,7 +433,7 @@ body {
 .progress-bar-fill {
   width: 100%;
   height: 100%;
-  background-color: var(--accent);
+  background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
   transform-origin: left center;
   transition: transform 280ms var(--ease-out);
 }
@@ -381,4 +464,23 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #2f374d;
+}
+
+/* Respect Reduced Motion Accessibility Setting */
+@media (prefers-reduced-motion: reduce) {
+  .enter-primary,
+  .enter-stagger-1,
+  .enter-stagger-2,
+  .panel-reveal {
+    animation: none !important;
+  }
+
+  .seg-indicator,
+  .accordion-grid,
+  .progress-bar-fill,
+  .toggle-knob,
+  .btn-cobalt::after,
+  .dropzone-icon-box {
+    transition: none !important;
+  }
 }
