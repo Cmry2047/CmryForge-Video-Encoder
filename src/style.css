@@ -53,10 +53,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Calm Deep Ink canvas without radial color blobs */
+/* Deep Ink to subtle single-hue Cobalt Blue ambient gradient backdrop */
 .ink-shell {
   min-height: 100vh;
   background-color: var(--bg-base);
+  background-image:
+    radial-gradient(90% 52% at 50% -14%, rgba(37, 99, 235, 0.22), rgba(29, 78, 216, 0.06) 55%, transparent 78%),
+    linear-gradient(180deg, #0d1426 0%, #0b0f1c 38%, #0b0d14 100%);
+  background-attachment: fixed;
 }
 
 /* Single purposeful entrance & reveal animations */
